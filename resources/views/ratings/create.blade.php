@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Feedback')
+@section('title', 'Beri Penilaian')
 @section('heading', 'Gimana rasanya?')
-@section('subheading', 'Feedback-mu membantu rekomendasi berikutnya.')
+@section('subheading', 'Penilaian-mu membantu rekomendasi berikutnya.')
 
 @section('content')
 {{-- Variabel: $food, $decision --}}
@@ -41,7 +41,7 @@
         <label class="lbl" for="feedback">Catatan (opsional)</label>
         <textarea id="feedback" name="feedback" rows="3" class="input" placeholder="Apa yang kamu suka atau kurang suka?">{{ old('feedback') }}</textarea>
 
-        <div style="margin-top:20px"><button class="btn btn-primary">Kirim Feedback</button></div>
+        <div style="margin-top:20px"><button class="btn btn-primary">Kirim Penilaian</button></div>
     </form>
 </div>
 @endsection

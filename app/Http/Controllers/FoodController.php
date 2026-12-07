@@ -28,7 +28,9 @@ class FoodController extends Controller
             ->withCount('ratings')
             ->latest()->get();
 
-        return view('foods.index', compact('foods'));
+        $favIds = auth()->user()->favoriteFoods()->pluck('foods.id')->all();
+
+        return view('foods.index', compact('foods', 'favIds'));
     }
 
     public function create()

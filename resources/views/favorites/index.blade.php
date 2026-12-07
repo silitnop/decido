@@ -23,7 +23,10 @@
             </div>
         </div>
     @empty
-        <p class="muted">Belum ada favorit. Simpan makanan sebagai favorit saat menambahkannya.</p>
+        <div class="card" style="grid-column:1/-1">
+            <p class="muted" style="margin-bottom:12px">Belum ada favorit. Ketuk ikon ♡ di samping rating pada halaman Pilihanku untuk menandai makanan favoritmu.</p>
+            <a href="{{ route('foods.index') }}" class="btn btn-primary">Buka Pilihanku</a>
+        </div>
     @endforelse
 </div>
 @endsection

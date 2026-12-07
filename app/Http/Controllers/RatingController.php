@@ -38,6 +38,6 @@ class RatingController extends Controller
         Rating::create($data);
 
         return redirect()->route('history.index')
-            ->with('success', 'Terima kasih, feedback tersimpan.');
+            ->with('success', 'Terima kasih, penilaianmu tersimpan.');
     }
 }

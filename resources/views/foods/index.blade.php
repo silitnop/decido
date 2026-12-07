@@ -3,6 +3,7 @@
 @section('heading', 'Pilihanku')
 @section('subheading', 'Kelola semua makanan yang kamu simpan.')
 @section('actions')
+    <a href="{{ route('foods.templates') }}" class="btn">Pilih dari Template</a>
     <a href="{{ route('foods.create') }}" class="btn btn-primary">+ Tambah Makanan</a>
 @endsection
 
@@ -20,6 +21,16 @@
                 <b>{{ $food->nama }}</b><span class="badge">{{ $pedas[$food->tingkat_pedas] ?? '-' }}</span>
                 <small>Rp{{ number_format($food->harga, 0, ',', '.') }} · {{ $food->waktu_menit }} menit</small>
             </div>
+    @php $isFav = in_array($food->id, $favIds); @endphp
+        <form method="POST" action="{{ route('favorites.toggle', $food) }}" style="margin:0">
+    @csrf
+            <button class="fav-btn {{ $isFav ? 'on' : '' }}" type="submit"
+                aria-pressed="{{ $isFav ? 'true' : 'false' }}"
+                aria-label="{{ $isFav ? 'Hapus '.$food->nama.' dari favorit' : 'Jadikan '.$food->nama.' favorit' }}">
+                {{ $isFav ? '♥' : '♡' }}
+            </button>
+        </form>
+
             @include('partials.stars', ['value' => $food->ratings_avg_rating])
             <small>({{ $food->ratings_count }})</small>
             <a href="{{ route('foods.edit', $food) }}" class="btn btn-sm">Ubah</a>
@@ -33,6 +44,14 @@
     @endforelse
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .fav-btn{background:none;border:0;padding:4px 6px;font-size:22px;line-height:1;cursor:pointer;color:#8A8F87}
+    .fav-btn:hover{color:#C0392B}
+    .fav-btn.on{color:#C0392B}
+</style>
+@endpush
 
 @push('scripts')
 <script>

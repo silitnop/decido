@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Decision;
 use App\Models\Rating;
 
 class DashboardController extends Controller
@@ -11,15 +10,45 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
+        if ($user->foods()->count() === 0 && ! session('seen_templates')) {
+            return redirect()->route('foods.templates');
+        }
+
+        // Hanya keputusan yang sudah dipilih (sama dengan Riwayat)
+        $chosen = \App\Models\Decision::with(['food', 'rating'])
+            ->where('user_id', $user->id)
+            ->whereNotNull('food_id')
+            ->latest()->get();
+
+        // Pengeluaran 7 hari terakhir
+        $week = collect(range(6, 0))->map(function ($i) use ($chosen) {
+            $date = now()->subDays($i)->startOfDay();
+            return [
+                'label' => $date->translatedFormat('D'),
+                'total' => $chosen->filter(fn ($d) => $d->created_at->isSameDay($date))
+                    ->sum(fn ($d) => $d->harga ?? $d->food?->harga ?? 0),
+            ];
+        });
+
+        // Terakhir kali tiap makanan dipilih
+        $lastEaten = $chosen->groupBy('food_id')->map(fn ($g) => $g->first()->created_at);
+
+        $stale = $user->foods()->get()
+            ->map(fn ($f) => ['food' => $f, 'last' => $lastEaten->get($f->id)])
+            ->filter(fn ($x) => ! $x['last'] || $x['last']->lt(now()->subDays(7)))
+            ->sortBy(fn ($x) => $x['last']?->timestamp ?? 0)
+            ->take(3);
+
         return view('dashboard', [
             'totalFoods'      => $user->foods()->count(),
-            'totalDecisions'  => Decision::where('user_id', $user->id)->count(),
+            'totalDecisions'  => $chosen->count(),
             'avgRating'       => Rating::where('user_id', $user->id)->avg('rating') ?? 0,
             'totalFavorites'  => $user->favoriteFoods()->count(),
-            'recentDecisions' => Decision::with(['food', 'rating'])
-                ->where('user_id', $user->id)
-                ->whereNotNull('food_id')
-                ->latest()->take(3)->get(),
+            'recentDecisions' => $chosen->take(3),
+            'pending'         => $chosen->filter(fn ($d) => ! $d->rating)->take(3),
+            'week'            => $week,
+            'weekSpend'       => $week->sum('total'),
+            'stale'           => $stale,
         ]);
     }
 }

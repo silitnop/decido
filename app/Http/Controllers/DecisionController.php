@@ -10,11 +10,15 @@ use Illuminate\Support\Arr;
 
 class DecisionController extends Controller
 {
-    public function form()
+    public function form(Request $request)
     {
-        return view('decision.form');
-    }
+        $foods = $request->user()->foods()
+            ->get(['id', 'nama', 'harga', 'waktu_menit', 'tingkat_pedas']);
 
+        $last = Decision::where('user_id', $request->user()->id)->latest()->first();
+
+        return view('decision.form', compact('foods', 'last'));
+    }
     public function search(Request $request, MatchScoreService $service)
     {
         $c = $request->validate([
@@ -43,14 +47,36 @@ class DecisionController extends Controller
     }
 
     // Halaman hitung mundur
-    public function random()
+    // Halaman animasi: pilihan acak ditentukan di sini
+    public function random(Request $request)
     {
         if (! session('last_decision')) {
             return redirect()->route('decision.form')
                 ->withErrors(['kondisi' => 'Isi kondisimu dulu, baru Decide For Me bisa memilihkan.']);
         }
 
-        return view('decision.random', ['next' => route('decision.random.result')]);
+        $decision = Decision::where('user_id', $request->user()->id)
+            ->findOrFail(session('last_decision'));
+
+        $ranked = $decision->hasil['ranked'];
+        $pick   = Arr::random(array_slice($ranked, 0, 3));
+        session(['random_pick' => $pick['id']]);
+
+        $foods = Food::whereIn('id', collect($ranked)->pluck('id'))->pluck('nama', 'id');
+
+        $top = collect(array_slice($ranked, 0, 3))->map(fn ($r) => [
+            'nama'  => $foods[$r['id']] ?? '',
+            'score' => $r['score'],
+        ])->values();
+
+        return view('decision.random', [
+            'next'          => route('decision.random.result'),
+            'names'         => $foods->values()->all(),
+            'pick'          => $foods[$pick['id']] ?? '',
+            'decision'      => $decision,
+            'top'           => $top,
+            'excludedCount' => count($decision->hasil['excluded'] ?? []),
+        ]);
     }
 
     // Pilih acak dari 3 rekomendasi teratas
@@ -59,8 +85,9 @@ class DecisionController extends Controller
         $decision = Decision::where('user_id', $request->user()->id)
             ->findOrFail(session('last_decision'));
 
-        $top  = array_slice($decision->hasil['ranked'], 0, 3);
-        $pick = Arr::random($top);
+        $top    = array_slice($decision->hasil['ranked'], 0, 3);
+        $pickId = session()->pull('random_pick');
+        $pick   = collect($top)->firstWhere('id', $pickId) ?? Arr::random($top);
 
         $hasil = $decision->hasil;
         $hasil['picked'] = $pick['id'];
@@ -77,11 +104,16 @@ class DecisionController extends Controller
         $hasil = $decision->hasil;
         $id    = $hasil['picked'] ?? $hasil['ranked'][0]['id'];
         $score = collect($hasil['ranked'])->firstWhere('id', $id)['score'];
+        $food  = Food::findOrFail($id);
 
-        $decision->update(['food_id' => $id, 'match_score' => $score]);
+        $decision->update([
+        'food_id'     => $id,
+        'match_score' => $score,
+        'harga'       => $food->harga,
+    ]);
 
-        return redirect()->route('history.index')
-            ->with('success', 'Selamat makan! Kasih feedback setelah mencoba ya.');
+    return redirect()->route('history.index')
+        ->with('success', 'Selamat makan! Jangan lupa beri penilaian setelah mencoba ya.');
     }
 
     private function render(Decision $decision, ?int $bestId = null)
