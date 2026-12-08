@@ -48,23 +48,24 @@ class DecisionController extends Controller
 
     // Halaman hitung mundur
     // Halaman animasi: pilihan acak ditentukan di sini
-    public function random(Request $request)
+    // Halaman animasi: pilihan ditentukan di sini (berbobot skor)
+    public function random(Request $request, MatchScoreService $service)
     {
         if (! session('last_decision')) {
             return redirect()->route('decision.form')
                 ->withErrors(['kondisi' => 'Isi kondisimu dulu, baru Decide For Me bisa memilihkan.']);
-        }
+    }
 
         $decision = Decision::where('user_id', $request->user()->id)
             ->findOrFail(session('last_decision'));
 
         $ranked = $decision->hasil['ranked'];
-        $pick   = Arr::random(array_slice($ranked, 0, 3));
+        $pick   = $service->pick($ranked,5);
         session(['random_pick' => $pick['id']]);
 
         $foods = Food::whereIn('id', collect($ranked)->pluck('id'))->pluck('nama', 'id');
 
-        $top = collect(array_slice($ranked, 0, 3))->map(fn ($r) => [
+        $top = collect(array_slice($ranked, 0, 5))->map(fn ($r) => [
             'nama'  => $foods[$r['id']] ?? '',
             'score' => $r['score'],
         ])->values();
@@ -132,7 +133,7 @@ class DecisionController extends Controller
         })->filter()->values();
 
         $best   = $bestId ? $items->firstWhere('id', $bestId) : $items->first();
-        $others = $items->where('id', '!=', $best->id)->take(2);
+        $others = $items->where('id', '!=', $best->id)->take(4);
 
         return view('decision.result', [
             'best'     => $best,

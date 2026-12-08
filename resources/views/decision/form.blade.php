@@ -61,6 +61,7 @@
 </div>
 @endsection
 
+
 @push('scripts')
 <script>
 const foods = @json($foods);
@@ -69,7 +70,10 @@ const val = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).va
 function update() {
     const b = Number(val('budget')) || 0, w = Number(val('waktu')) || 0, p = val('pedas');
     const ok = foods.filter(f =>
-        (!b || f.harga <= b) && (!w || f.waktu_menit <= w) && !(p === 'tidak' && f.tingkat_pedas > 0));
+        (!b || f.harga <= b)
+        && (!w || f.waktu_menit <= w)
+        && !(p === 'tidak' && Number(f.tingkat_pedas) > 0)
+        && !(p === 'ya' && Number(f.tingkat_pedas) === 0));
 
     document.getElementById('pv-count').textContent = ok.length;
     const names = ok.slice(0, 4).map(f => f.nama).join(', ');
