@@ -59,11 +59,12 @@
     </div>
 </div>
 
-<div class="grid-2" style="margin-top:20px;align-items:start;grid-template-columns:1fr 1fr">
+<div class="grid-2" style="margin-top:20px;align-items:start;grid-template-columns:1fr">
     <div class="card">
         <h2>Cocok <span class="badge" id="ok-count">0</span></h2>
         <div id="ok-list"></div>
     </div>
+
     <div class="card">
         <h2>Tersingkir <span class="badge" id="out-count">0</span></h2>
         <div id="out-list"></div>
