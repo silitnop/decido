@@ -1,25 +1,33 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Lupa kata sandi? Tidak masalah. Cukup masukkan alamat email Anda dan kami akan mengirimkan tautan pengaturan ulang kata sandi agar Anda dapat membuat yang baru.') }}
-    </div>
+@extends('layouts.auth')
+@section('title', 'Lupa Password')
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@section('content')
+<div class="auth-card">
+    <div class="logo"><span>D</span> Decido</div>
+    <h1>Lupa Password?</h1>
+    <p class="muted">Masukkan alamat email Anda dan kami akan mengirimkan tautan untuk mengatur ulang password.</p>
+
+    @if (session('status'))
+        <div class="alert alert-success">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-error">
+            {{ $errors->first('email') }}
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
+        <label class="lbl" for="email">Alamat Email</label>
+        <input id="email" class="input @error('email') err @enderror" type="email" name="email"
+               value="{{ old('email') }}" placeholder="Masukkan email terdaftar" required autofocus>
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Kirim Tautan Reset Sandi') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 16px;">Kirim Tautan Reset Sandi</button>
     </form>
-</x-guest-layout>
+
+    <div class="auth-foot">Sudah ingat password? <a href="{{ route('login') }}">Masuk sekarang</a></div>
+</div>
+@endsection
