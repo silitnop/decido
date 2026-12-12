@@ -529,3 +529,24 @@ label.lbl{display:block;font-size:13px;font-weight:600;margin:18px 0 8px}
         margin-top: 4px;
     }
 }
+
+/* Logout khusus mobile */
+.mobile-logout {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .mobile-logout {
+        display: grid;
+    }
+
+    .mobile-logout .card {
+        border-color: var(--line);
+    }
+}
+.mobile-logout .actions {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 12px;
+}
+

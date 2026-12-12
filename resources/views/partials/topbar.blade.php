@@ -7,9 +7,11 @@
     </div>
     <div class="topbar-right">
         @yield('actions')
-        <div class="user">
-            <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+        <a href="{{ route('profile.edit') }}" class="user">
+            <div class="avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
             {{ auth()->user()->name }}
-        </div>
+        </a>
     </div>
 </header>

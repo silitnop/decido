@@ -198,7 +198,25 @@
             </details>
         </div>
     </section>
-</div>
+
+    {{-- Keluar akun: khusus mobile --}}
+<section class="p-section mobile-logout">
+    <div class="about">
+        <h2>{{ __('Keluar akun') }}</h2>
+        <p>{{ __('Keluar dari akun Decido di perangkat ini.') }}</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" action="{{ route('logout', [], false) }}">
+            @csrf
+            <div class="actions">
+                <button type="submit" class="btn btn-danger">
+                    {{ __('Keluar') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
 @endsection
 
 @push('scripts')
