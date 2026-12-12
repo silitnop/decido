@@ -199,7 +199,7 @@
         </div>
     </section>
 
-    {{-- Keluar akun: khusus mobile --}}
+    {{-- Keluar akun--}}
 <section class="p-section mobile-logout">
     <div class="about">
         <h2>{{ __('Keluar akun') }}</h2>
@@ -210,6 +210,8 @@
         <form method="POST" action="{{ route('logout', [], false) }}">
             @csrf
             <div class="actions">
+
+                <span class="muted">Akhiri sesi Decido di perangkat ini. Kamu perlu login kembali untuk mengakses akunmu.</span>
                 <button type="submit" class="btn btn-danger">
                     {{ __('Keluar') }}
                 </button>

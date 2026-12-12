@@ -14,9 +14,5 @@
 
     <div class="sidebar-bottom">
         <a href="{{ route('profile.edit') }}" class="link-btn">Pengaturan</a>
-        <form method="POST" action="{{ route('logout',[],false) }}">
-            @csrf
-            <button type="submit" class="link-btn">Keluar</button>
-        </form>
     </div>
 </aside>
