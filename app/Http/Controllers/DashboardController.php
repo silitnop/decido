@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Decision;
 use App\Models\Rating;
 
 class DashboardController extends Controller
@@ -15,18 +16,22 @@ class DashboardController extends Controller
         }
 
         // Hanya keputusan yang sudah dipilih (sama dengan Riwayat)
-        $chosen = \App\Models\Decision::with(['food', 'rating'])
+        $chosen = Decision::with(['food', 'rating'])
             ->where('user_id', $user->id)
             ->whereNotNull('food_id')
-            ->latest()->get();
+            ->latest()->get()
+            ->filter(fn ($d) => $d->food)   // lewati jika makanannya sudah dihapus
+            ->values();
 
         // Pengeluaran 7 hari terakhir
         $week = collect(range(6, 0))->map(function ($i) use ($chosen) {
             $date = now()->subDays($i)->startOfDay();
             return [
+                'date'  => $date->toDateString(),
                 'label' => $date->translatedFormat('D'),
+                'long'  => $date->translatedFormat('l, j F'),
                 'total' => $chosen->filter(fn ($d) => $d->created_at->isSameDay($date))
-                    ->sum(fn ($d) => $d->harga ?? $d->food?->harga ?? 0),
+                    ->sum(fn ($d) => $d->harga ?? $d->food->harga ?? 0),
             ];
         });
 
@@ -39,6 +44,13 @@ class DashboardController extends Controller
             ->sortBy(fn ($x) => $x['last']?->timestamp ?? 0)
             ->take(3);
 
+        // Makanan yang paling sering dipilih
+        $topFoods = $chosen->groupBy('food_id')
+            ->map(fn ($g) => ['food' => $g->first()->food, 'count' => $g->count()])
+            ->sortByDesc('count')
+            ->take(3)
+            ->values();
+
         return view('dashboard', [
             'totalFoods'      => $user->foods()->count(),
             'totalDecisions'  => $chosen->count(),
@@ -49,6 +61,7 @@ class DashboardController extends Controller
             'week'            => $week,
             'weekSpend'       => $week->sum('total'),
             'stale'           => $stale,
+            'topFoods'        => $topFoods,
         ]);
     }
 }
