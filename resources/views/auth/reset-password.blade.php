@@ -1,39 +1,41 @@
-<x-guest-layout>
+@extends('layouts.auth')
+@section('title', 'Atur Ulang Password')
+
+@section('content')
+<div class="auth-card">
+    <div class="logo"><span>D</span> Decido</div>
+    <h1>Atur Ulang Password</h1>
+    <p class="muted">Buat password baru untuk mengamankan akunmu.</p>
+
+    @if ($errors->any())
+        <div class="alert alert-error">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
-
-        <!-- Password Reset Token -->
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <label class="lbl" for="email">Alamat Email</label>
+        <input id="email" class="input @error('email') err @enderror" type="email" name="email"
+               value="{{ old('email', $request->email) }}" required autofocus>
+
+        <label class="lbl" for="password">Password Baru</label>
+        <div class="pw">
+            <input id="password" class="input @error('password') err @enderror" type="password" name="password"
+                   placeholder="Masukkan password baru" required>
+            <button type="button" onclick="const p=document.getElementById('password');p.type=p.type==='password'?'text':'password'" aria-label="Tampilkan password">👁</button>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <label class="lbl" for="password_confirmation">Konfirmasi Password</label>
+        <div class="pw">
+            <input id="password_confirmation" class="input @error('password_confirmation') err @enderror" type="password" name="password_confirmation"
+                   placeholder="Ulangi password baru" required>
+            <button type="button" onclick="const p=document.getElementById('password_confirmation');p.type=p.type==='password'?'text':'password'" aria-label="Tampilkan password">👁</button>
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 16px;">Simpan Password Baru</button>
     </form>
-</x-guest-layout>
+</div>
+@endsection
