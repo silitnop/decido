@@ -44,6 +44,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/ai', [AiController::class, 'index'])->name('ai.index');
     Route::post('/ai', [AiController::class, 'ask'])->middleware('throttle:6,1')->name('ai.ask');
+    Route::post('/ai/choose/{food}', [AiController::class, 'choose'])->name('ai.choose');
 
 });
 

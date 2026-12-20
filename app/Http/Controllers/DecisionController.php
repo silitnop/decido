@@ -15,7 +15,9 @@ class DecisionController extends Controller
         $foods = $request->user()->foods()
             ->get(['id', 'nama', 'harga', 'waktu_menit', 'tingkat_pedas']);
 
-        $last = Decision::where('user_id', $request->user()->id)->latest()->first();
+        // Keputusan dari Tanya AI tidak punya kondisi chip, jadi dilewati
+        $last = Decision::where('user_id', $request->user()->id)
+            ->where('mood', '!=', 'ai')->latest()->first();
 
         return view('decision.form', compact('foods', 'last'));
     }

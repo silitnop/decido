@@ -65,7 +65,7 @@
                         <div class="thumb">{{ strtoupper(substr($d->food->nama, 0, 1)) }}</div>
                         <div class="grow">
                             <b>{{ $d->food->nama }}</b>
-                            <small>{{ $d->created_at->translatedFormat('d M, H:i') }} · {{ $d->match_score }}% cocok</small>
+                            <small>{{ $d->created_at->translatedFormat('d M, H:i') }} · {{ $d->match_score !== null ? $d->match_score.'% cocok' : 'Tanya AI' }}</small>
                         </div>
                     </a>
                     @if ($d->rating)

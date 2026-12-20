@@ -51,6 +51,14 @@
                             <small>{{ $rp($p['food']->harga) }} · {{ $p['food']->waktu_menit }} menit</small>
                             <small style="font-style:italic">{{ $p['alasan'] }}</small>
                         </div>
+                        <form method="POST" action="{{ route('ai.choose', $p['food']) }}">
+                            @csrf
+                            <input type="hidden" name="pesan" value="{{ request('pesan') }}">
+                            <input type="hidden" name="alasan" value="{{ $p['alasan'] }}">
+                            <input type="hidden" name="budget" value="{{ request('budget') }}">
+                            <input type="hidden" name="waktu" value="{{ request('waktu') }}">
+                            <button class="btn btn-sm {{ $loop->first ? 'btn-primary' : '' }}">Pilih Ini</button>
+                        </form>
                     </div>
                 @endforeach
                 @if ($result['tersaring'])

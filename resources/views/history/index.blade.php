@@ -41,7 +41,8 @@
                 <div class="grow">
                     <b>{{ $d->food->nama }}</b>
                     @if ($d->via_random) <span class="badge">Decide For Me</span> @endif
-                    <small>{{ $d->created_at->format('H:i') }} · {{ $d->match_score }}% cocok · {{ $rp($d->harga ?? $d->food->harga) }}</small>
+                    @if ($d->mood === 'ai') <span class="badge">Tanya AI</span> @endif
+                    <small>{{ $d->created_at->format('H:i') }}{{ $d->match_score !== null ? ' · '.$d->match_score.'% cocok' : '' }} · {{ $rp($d->harga ?? $d->food->harga) }}</small>
                     @if ($d->rating && $d->rating->feedback)
                         <small style="font-style:italic">“{{ \Illuminate\Support\Str::limit($d->rating->feedback, 70) }}”</small>
                     @endif
